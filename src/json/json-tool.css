@@ -1,0 +1,182 @@
+.json-tool {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  padding: 14px 16px;
+  color: #18243a;
+  background: #f7f9fc;
+}
+
+.json-tool button, .json-tool select, .json-tool summary {
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 1px solid #cbd5e6;
+  border-radius: 5px;
+  background: #fff;
+  color: #22334e;
+  white-space: nowrap;
+}
+
+.json-tool button:hover:not(:disabled), .json-tool summary:hover { background: #eaf0fb; }
+.json-tool button:disabled { color: #53627b; background: #f1f4fa; cursor: default; }
+.json-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.json-indent-label { margin-left: 4px; display: flex; align-items: center; gap: 5px; color: #40516e; font-size: 13px; }
+.json-string-actions, .json-snippets { position: relative; }
+.json-tool summary { display: flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; }
+.json-tool summary::-webkit-details-marker { display: none; }
+.json-tool summary::after { content: "▾" / ""; }
+.json-string-actions > div, .json-snippet-list {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 3px);
+  right: 0;
+  min-width: 110px;
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #cbd5e6;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 12px #20304e24;
+}
+.json-string-actions > div button, .json-snippet-list button { border: 0; text-align: left; }
+.json-snippet-list {
+  top: auto;
+  bottom: calc(100% + 5px);
+  z-index: 3;
+  width: min(385px, calc(100vw - 36px));
+  max-height: min(330px, 52vh);
+  overflow: auto;
+}
+.json-snippet-list button { display: grid; gap: 3px; justify-items: start; padding: 6px 9px; }
+.json-snippet-list code { color: #405676; white-space: normal; overflow-wrap: anywhere; }
+
+.json-editors { min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.json-editors.has-result { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.json-source, .json-result {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #cbd5e6;
+  border-radius: 7px;
+  background: white;
+}
+.json-result { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.json-result-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #dfe5f1;
+  background: #f1f5fd;
+}
+.json-result-bar > div, .json-result-actions { display: flex; gap: 4px; }
+.json-result-bar button { min-height: 26px; padding: 2px 7px; }
+.json-result-bar .json-close-result { font-size: 17px; line-height: 1; }
+.json-result[data-state="error"] .json-result-bar { color: #951c2a; background: #fff0f1; border-color: #f0c4ca; }
+.json-result-notice {
+  align-self: start;
+  max-height: calc(100% - 24px);
+  margin: 12px;
+  padding: 9px 10px;
+  border: 1px solid #d7e2f3;
+  border-radius: 5px;
+  background: #f4f7fd;
+  color: #344c6a;
+  line-height: 1.55;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.json-result[data-state="error"] .json-result-notice { color: #842433; border-color: #f0c4ca; background: #fff6f7; }
+
+.json-editor, .json-editor .cm-editor { height: 100%; min-height: 0; text-align: left; }
+.json-editor .cm-scroller { font-family: "Cascadia Mono", Consolas, "Noto Sans Mono", monospace; font-size: 14px; line-height: 1.55; }
+.json-editor .cm-content { padding-block: 7px; }
+.json-editor .cm-gutters { color: #526581; background: #f5f7fc; border-color: #e1e7f2; }
+.json-editor .cm-line { padding-inline: 8px; }
+.json-editor .cm-activeLine, .json-editor .cm-activeLineGutter { background: #eef4ff; }
+.json-editor .cm-focused { outline: 0; }
+.json-source:focus-within, .json-result:focus-within { border-color: #6390e2; }
+.json-token-key { color: #214f9c; }
+.json-token-string { color: #17694d; }
+.json-token-number { color: #9b421f; }
+.json-token-boolean { color: #79449b; }
+.json-token-null { color: #6a5869; font-style: italic; }
+.json-token-punctuation { color: #52637c; }
+
+.json-status-bar {
+  min-width: 0;
+  min-height: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px;
+  color: #40516e;
+  font-size: 12px;
+}
+.json-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.json-status[data-kind="error"] { color: #a11b26; }
+.json-status[data-kind="success"] { color: #17643f; }
+.json-document-size { flex: none; font-variant-numeric: tabular-nums; }
+
+.json-filter {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e6;
+  border-radius: 7px;
+  background: #edf2fb;
+}
+.json-snippets { position: static; }
+.json-snippet-list { right: 10px; bottom: calc(100% - 4px); }
+.json-filter-header { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.json-filter-label { font-weight: 650; }
+.json-filter-header > span { flex: 1 1 auto; color: #435570; font-size: 12px; }
+.json-filter .json-run { border-color: #244db9; background: #2a55c7; color: white; }
+.json-filter .json-run:hover { background: #2148b0; }
+.json-script {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c8d3e6;
+  border-radius: 5px;
+  background: white;
+  color: #192944;
+}
+.json-script:focus-within { border-color: #6390e2; }
+.json-script .cm-editor { min-height: 46px; max-height: 155px; }
+.json-script .cm-editor.cm-focused { outline: 0; }
+.json-script .cm-scroller { font: 13px/1.5 "Cascadia Mono", Consolas, "Noto Sans Mono", monospace; }
+.json-script .cm-content { padding-block: 6px; }
+.json-script .cm-line { padding-inline: 8px; }
+.json-script .cm-placeholder { color: #5b6980; }
+.json-tool select:focus-visible, .json-tool summary:focus-visible { outline: 2px solid #3465d9; outline-offset: 1px; }
+
+.json-field-completions.cm-tooltip {
+  border: 1px solid #bfcde4;
+  border-radius: 7px;
+  background: white;
+  box-shadow: 0 6px 20px #20304e26;
+}
+.json-field-completions.cm-tooltip-autocomplete > ul {
+  max-width: min(460px, calc(100vw - 24px));
+  min-width: 180px;
+  padding: 3px;
+  font: 13px/1.55 "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
+}
+.json-field-completions.cm-tooltip-autocomplete li { border-radius: 4px; }
+.json-field-completions.cm-tooltip-autocomplete > ul > li[aria-selected="true"] { background: #2855bd; }
+.json-field-completions .cm-completionMatchedText { font-weight: 700; text-decoration: none; }
+
+@media (max-width: 700px) {
+  .json-tool { padding: 10px; }
+  .json-editors.has-result { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .json-snippet-list { width: min(285px, calc(100vw - 28px)); }
+}

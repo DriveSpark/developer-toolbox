@@ -1,0 +1,12 @@
+[package]
+name = "developer-toolbox"
+version = "0.4.6"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["image-png"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-http = "2"

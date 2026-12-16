@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>开发工具箱</title>
+    <link rel="icon" type="image/png" href="/src/assets/toolbox.png" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main class="toolbox">
+      <header class="toolbox-bar">
+        <h1><button id="tool-home" type="button" aria-pressed="true" aria-controls="tool-launcher" title="返回工具主页"><img src="/src/assets/toolbox.png" alt="" />开发工具箱</button></h1>
+        <div id="tool-tabs" class="tool-tabs" role="tablist" aria-label="已打开的工具"></div>
+        <div id="tool-picker" class="tool-picker">
+          <button id="add-tool" type="button" aria-label="添加工具" title="添加工具" aria-expanded="false" aria-controls="tool-menu">+</button>
+          <div id="tool-menu" class="tool-menu" hidden></div>
+        </div>
+        <button id="tool-about" type="button" aria-haspopup="dialog">关于</button>
+      </header>
+      <div id="tool-content" class="tool-content" hidden></div>
+      <section id="tool-launcher" class="tool-launcher" aria-labelledby="tool-launcher-title">
+        <div class="tool-launcher-inner">
+          <h2 id="tool-launcher-title">选择工具</h2>
+          <div class="tool-launcher-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <h2 id="about-title">关于开发工具箱</h2>
+      <p>版本 <strong id="about-version"></strong></p>
+      <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+    </dialog>
+
+    <template id="image-tool-template">
+      <div class="app image-tool">
+        <header class="app-header">
+          <h2>图片链接查看器</h2>
+          <button class="compare-button" type="button" aria-expanded="false">添加对比图</button>
+        </header>
+        <div class="workspace">
+          <section class="panel image-main-panel" aria-label="主图"></section>
+          <section class="panel image-compare-panel" aria-label="对比图" hidden></section>
+        </div>
+      </div>
+    </template>
+
+    <template id="panel-template">
+      <div class="panel-label" aria-hidden="true"></div>
+      <form class="open-form" novalidate>
+        <input type="url" inputmode="url" aria-label="图片链接" autocomplete="off" spellcheck="false"
+          autocapitalize="off" placeholder="粘贴图片链接，按回车打开" />
+        <button class="input-action" type="button">粘贴</button>
+      </form>
+      <div class="viewer">
+        <div class="viewport">
+          <div class="message" role="status" aria-live="polite" aria-atomic="true">
+            <strong>粘贴链接查看图片</strong>
+            <span>支持 HTTP 和 HTTPS 图片链接</span>
+          </div>
+          <div class="feedback" role="status" aria-live="polite"></div>
+        </div>
+        <div class="toolbar" hidden>
+          <div class="image-info"></div>
+          <div class="zoom-controls" role="group" aria-label="图片缩放">
+            <button class="zoom-out icon-button" type="button" aria-label="缩小" title="缩小">−</button>
+            <output class="zoom-level" aria-label="当前缩放比例" aria-live="off">100%</output>
+            <button class="zoom-in icon-button" type="button" aria-label="放大" title="放大">+</button>
+            <span class="separator" aria-hidden="true"></span>
+            <button class="actual-size" type="button" aria-pressed="false">原始大小</button>
+            <button class="fit-size" type="button" aria-pressed="false">适应窗口</button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="json-tool-template">
+      <div class="json-tool">
+        <div class="json-toolbar" role="group" aria-label="JSON 操作">
+          <button type="button" data-json-action="format">格式化</button>
+          <button type="button" data-json-action="minify">压缩</button>
+          <button type="button" data-json-action="validate">校验</button>
+          <button type="button" data-json-action="search">查找</button>
+          <label class="json-indent-label">缩进
+            <select class="json-indent" aria-label="缩进">
+              <option value="2">2 空格</option>
+              <option value="4">4 空格</option>
+            </select>
+          </label>
+          <details class="json-string-actions">
+            <summary>字符串转换</summary>
+            <div>
+              <button type="button" data-json-action="escape">转义</button>
+              <button type="button" data-json-action="unescape">反转义</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="json-editors">
+          <section class="json-source" aria-label="原始 JSON">
+            <div class="json-editor json-input"></div>
+          </section>
+          <section class="json-result" aria-label="筛选结果" hidden>
+            <div class="json-result-bar">
+              <strong class="json-result-title">筛选结果</strong>
+              <div>
+                <div class="json-result-actions" hidden>
+                  <button type="button" data-json-action="copy">复制</button>
+                  <button type="button" data-json-action="apply">替换原文</button>
+                </div>
+                <button class="json-close-result" type="button" data-json-action="close-result" aria-label="关闭筛选结果" title="关闭筛选结果">×</button>
+              </div>
+            </div>
+            <p class="json-result-notice" role="status" aria-live="polite" hidden></p>
+            <div class="json-editor json-output" hidden></div>
+          </section>
+        </div>
+
+        <div class="json-status-bar">
+          <span class="json-status" role="status" aria-live="polite"></span>
+          <span class="json-document-size"></span>
+        </div>
+
+        <div class="json-filter">
+          <div class="json-filter-header">
+            <span class="json-filter-label">JS 筛选</span>
+            <span>输入 this. 或 data. 补全字段</span>
+            <details class="json-snippets">
+              <summary>常用写法</summary>
+              <div class="json-snippet-list">
+                <button type="button"><strong>取第一项的字段</strong><code>data.data.rows[0]?.name ?? null</code></button>
+                <button type="button"><strong>提取每项的同一字段</strong><code>data.data.rows.map(row =&gt; row.name)</code></button>
+                <button type="button"><strong>按条件筛选</strong><code>data.data.rows.filter(row =&gt; row.durationSeconds &gt; 30)</code></button>
+                <button type="button"><strong>查找第一个匹配项</strong><code>data.data.rows.find(row =&gt; row.name === "设备巡检") ?? null</code></button>
+                <button type="button"><strong>取前 10 项</strong><code>data.data.rows.slice(0, 10)</code></button>
+                <button type="button"><strong>统计数组项数</strong><code>data.data.rows.length</code></button>
+              </div>
+            </details>
+            <button class="json-run" type="button" data-json-action="filter">运行筛选</button>
+            <button class="json-stop" type="button" data-json-action="stop" hidden>停止</button>
+          </div>
+          <div class="json-script"></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="codec-tool-template">
+      <div class="utility-tool codec-tool">
+        <div class="utility-bar codec-toolbar" role="group" aria-label="转换操作">
+          <label class="utility-inline-field">
+            <span class="codec-mode-label"></span>
+            <select class="codec-mode"></select>
+          </label>
+          <div class="codec-actions"></div>
+          <button class="codec-clear" type="button">清空</button>
+        </div>
+        <div class="utility-grid codec-fields">
+          <section class="utility-card codec-card">
+            <div class="codec-card-bar"><label class="codec-input-label"></label></div>
+            <textarea class="codec-input" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          </section>
+          <section class="utility-card codec-card" aria-label="转换结果">
+            <div class="codec-card-bar">
+              <strong>转换结果</strong>
+              <button class="codec-copy" type="button" disabled>复制结果</button>
+            </div>
+            <textarea class="codec-output" aria-label="转换结果" readonly></textarea>
+          </section>
+        </div>
+        <p class="utility-status" role="status" aria-live="polite"></p>
+      </div>
+    </template>
+
+    <template id="timestamp-tool-template">
+      <div class="utility-tool timestamp-tool">
+        <div class="utility-bar timestamp-toolbar">
+          <h2>时间戳与日期转换</h2>
+          <button class="timestamp-now" type="button">使用当前时间</button>
+        </div>
+        <div class="utility-grid timestamp-forms">
+          <form class="utility-card utility-form timestamp-from-number">
+            <h3>时间戳转日期</h3>
+            <label class="utility-field">Unix 时间戳
+              <input class="timestamp-value" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 1767225600000" />
+            </label>
+            <div class="utility-form-bar">
+              <label class="utility-inline-field">单位
+                <select class="timestamp-unit">
+                  <option value="auto">自动（12 位起为毫秒）</option>
+                  <option value="s">秒</option>
+                  <option value="ms">毫秒</option>
+                </select>
+              </label>
+              <button class="utility-primary" type="submit">转为日期</button>
+            </div>
+          </form>
+          <form class="utility-card utility-form timestamp-from-date">
+            <h3>日期转时间戳</h3>
+            <label class="utility-field">日期时间
+              <input class="timestamp-date" type="text" autocomplete="off" placeholder="例如 2026-01-01 08:00:00" />
+            </label>
+            <div class="utility-form-bar">
+              <label class="utility-inline-field">时区
+                <select class="timestamp-zone">
+                  <option value="beijing">北京时间（UTC+08:00）</option>
+                  <option value="utc">UTC</option>
+                </select>
+              </label>
+              <button class="utility-primary" type="submit">转为时间戳</button>
+            </div>
+            <span class="utility-hint">输入带 Z 或时区偏移时，按输入中的时区转换。</span>
+          </form>
+        </div>
+        <section class="utility-card timestamp-result" aria-label="转换结果" hidden>
+          <div class="timestamp-row"><span>时间戳（秒）</span><output data-timestamp-value="s"></output><button type="button" data-copy-timestamp aria-label="复制秒时间戳">复制</button></div>
+          <div class="timestamp-row"><span>时间戳（毫秒）</span><output data-timestamp-value="ms"></output><button type="button" data-copy-timestamp aria-label="复制毫秒时间戳">复制</button></div>
+          <div class="timestamp-row"><span>北京时间</span><output data-timestamp-value="beijing"></output><button type="button" data-copy-timestamp aria-label="复制北京时间">复制</button></div>
+          <div class="timestamp-row"><span>UTC</span><output data-timestamp-value="utc"></output><button type="button" data-copy-timestamp aria-label="复制 UTC 时间">复制</button></div>
+        </section>
+        <p class="utility-status" role="status" aria-live="polite"></p>
+      </div>
+    </template>
+
+    <template id="compare-tool-template">
+      <div class="utility-tool compare-tool">
+        <div class="utility-bar" role="group" aria-label="对比设置">
+          <label class="utility-inline-field">模式
+            <select class="compare-mode">
+              <option value="auto">自动识别</option>
+              <option value="text">普通文本（逐行）</option>
+              <option value="json">JSON（按字段）</option>
+            </select>
+          </label>
+          <label class="utility-inline-field compare-align-option" hidden>
+            <input class="compare-align" type="checkbox" />忽略对象字段顺序
+          </label>
+          <button class="utility-primary compare-run" type="button">开始对比</button>
+        </div>
+        <div class="compare-navigation" role="group" aria-label="差异导航">
+          <button type="button" class="compare-prev-change" disabled>上一处差异</button>
+          <span class="compare-count" role="status">尚未对比</span>
+          <button type="button" class="compare-next-change" disabled>下一处差异</button>
+        </div>
+        <div class="utility-grid compare-sources">
+          <section class="utility-card codec-card" aria-label="左侧对比原文">
+            <span class="codec-card-bar">左侧原文 <span class="compare-left-position"></span></span>
+            <div class="compare-source-editor compare-left"></div>
+          </section>
+          <div class="compare-ruler" aria-hidden="true">
+            <span class="compare-ruler-title" title="两侧滚到不同位置时，行号以当前参考侧为准">行号</span>
+            <div class="compare-ruler-lines"></div>
+          </div>
+          <section class="utility-card codec-card" aria-label="右侧对比原文">
+            <span class="codec-card-bar">右侧原文 <span class="compare-right-position"></span></span>
+            <div class="compare-source-editor compare-right"></div>
+          </section>
+        </div>
+        <div class="compare-footer">
+          <div class="compare-feedback">
+            <p class="utility-status" role="status" aria-live="polite"></p>
+            <button type="button" class="compare-locate" hidden>定位错误</button>
+            <span class="compare-legend" aria-label="颜色图例" hidden>
+              <span data-kind="removed">− 删除</span><span data-kind="added">+ 新增</span>
+              <span data-kind="changed">~ 修改</span><span data-kind="order">↕ 换序</span>
+              <span data-kind="moved">↕ 移动</span>
+            </span>
+          </div>
+          <p class="utility-hint compare-hint" hidden></p>
+        </div>
+      </div>
+    </template>
+
+    <template id="regex-tool-template">
+      <div class="utility-tool regex-tool">
+        <div class="utility-card regex-toolbar">
+          <label class="utility-field regex-pattern-field">正则表达式 <span class="utility-hint">JavaScript</span>
+            <input class="regex-pattern" type="text" placeholder="例如 (?&lt;id&gt;\d+)" maxlength="2000" spellcheck="false" autocapitalize="off" autocomplete="off" />
+          </label>
+          <div class="regex-flags" role="group" aria-label="正则标志">
+            <label title="查找全部匹配"><input type="checkbox" value="g" checked />g<span>全局</span></label>
+            <label title="忽略大小写"><input type="checkbox" value="i" />i<span>忽略大小写</span></label>
+            <label title="^ 和 $ 匹配每行的开头和结尾"><input type="checkbox" value="m" />m<span>多行</span></label>
+            <label title="点号可以匹配换行"><input type="checkbox" value="s" />s<span>点含换行</span></label>
+            <label title="按 Unicode 模式匹配"><input type="checkbox" value="u" />u<span>Unicode</span></label>
+          </div>
+        </div>
+        <div class="utility-grid regex-workspace">
+          <label class="utility-card codec-card">
+            <span class="codec-card-bar">测试文本</span>
+            <textarea class="regex-text" placeholder="粘贴用于匹配的文本" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          </label>
+          <section class="utility-card regex-results" aria-label="正则匹配结果">
+            <div class="codec-card-bar"><strong>匹配结果</strong><span class="regex-count"></span></div>
+            <div class="regex-output" tabindex="0">
+              <p class="utility-hint regex-notice" role="status" aria-live="polite">输入表达式后显示匹配结果。</p>
+              <pre class="regex-highlight" hidden></pre>
+              <ol class="regex-groups" hidden></ol>
+              <section class="regex-preview" hidden>
+                <h3>替换结果</h3><pre></pre>
+              </section>
+            </div>
+          </section>
+        </div>
+        <div class="utility-bar regex-replace-bar">
+          <label class="utility-inline-field"><input class="regex-replace" type="checkbox" />替换预览</label>
+          <input class="regex-replacement" type="text" aria-label="替换内容" placeholder="支持 $1、$&amp;、$&lt;名称&gt;，留空表示删除匹配项" maxlength="2000" spellcheck="false" autocapitalize="off" autocomplete="off" hidden />
+        </div>
+        <p class="utility-status" role="status" aria-live="polite"></p>
+      </div>
+    </template>
+
+    <div id="image-menu" class="image-menu" hidden>
+      <button type="button">复制图片</button>
+    </div>
+  </body>
+</html>
