@@ -11,6 +11,7 @@ import textCompareIcon from './assets/text-compare.png?no-inline';
 import regexIcon from './assets/regex.png?no-inline';
 import qrIcon from './assets/qr-code.png?no-inline';
 import fileChecksumIcon from './assets/file-checksum.png?no-inline';
+import lanShareIcon from './assets/lan-share.png?no-inline';
 
 const tools = [
   {
@@ -92,6 +93,15 @@ const tools = [
     async create(panel) {
       const { createChecksumTool } = await import('./text-tools/checksum-tool.js');
       if (panel.isConnected) return createChecksumTool(panel);
+    },
+  },
+  {
+    name: '局域网共享',
+    icon: lanShareIcon,
+    description: '共享文件或文本，同一局域网的设备可通过浏览器下载。',
+    async create(panel) {
+      const { createLanShareTool } = await import('./lan-share-tool.js');
+      if (panel.isConnected) return createLanShareTool(panel);
     },
   },
 ];

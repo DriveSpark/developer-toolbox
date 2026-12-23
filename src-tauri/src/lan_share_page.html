@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>局域网共享</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0; background: #f4f6fa; color: #172236;
+      font: 16px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+    }
+    main {
+      width: min(780px, calc(100% - 32px)); margin: 40px auto; padding: 24px;
+      background: #fff; border: 1px solid #d1daeb; border-radius: 12px;
+    }
+    h1 { font-size: 24px; margin: 0 0 22px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    .share-section + .share-section { margin-top: 28px; }
+    .files li {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; padding: 14px 0; border-top: 1px solid #e1e6ef;
+    }
+    .files li div { min-width: 0; overflow-wrap: anywhere; }
+    .file-dropzone {
+      display: grid; place-items: center; gap: 5px; width: 100%; padding: 15px;
+      border: 1px dashed #b4c4df; border-radius: 6px; background: #f6f9fd; color: #294b7c;
+      font: inherit; cursor: pointer; text-align: center;
+    }
+    .file-dropzone strong { font-size: 15px; }
+    .file-dropzone span { font-size: 13px; color: #52637f; }
+    .file-dropzone.is-drag-over { border-color: #2855c7; background: #e8efff; }
+    .file-dropzone:disabled { color: #68758b; cursor: default; }
+    .upload-queue li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e1e6ef; }
+    .upload-queue li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .upload-queue .upload-actions { flex: 0 0 auto; justify-content: flex-end; }
+    .upload-queue strong { font-size: 14px; }
+    .upload-queue progress { width: 100%; height: 8px; accent-color: #2855c7; }
+    #files-status { margin: 8px 0; }
+    .files:not(:empty) { margin-top: 8px; }
+    small { display: block; color: #52637f; margin-top: 5px; }
+    .button {
+      display: inline-block; text-decoration: none; white-space: nowrap;
+      background: #2855c7; color: #fff; border-radius: 6px;
+      padding: 8px 17px; font-size: 14px;
+    }
+    .button:hover { background: #2248ac; }
+    button.button { border: 0; cursor: pointer; font-family: inherit; }
+    button.button:disabled { background: #e8edf5; color: #68758b; cursor: default; }
+    .button.secondary { background: #e8eef9; color: #234a98; }
+    .button.secondary:hover { background: #dbe5f6; }
+    .text-heading {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 10px;
+    }
+    .shared-text-item + .shared-text-item { margin-top: 18px; border-top: 1px solid #e1e6ef; padding-top: 16px; }
+    .text-heading h3 { margin: 0; font-size: 14px; color: #40516e; }
+    .text-heading h2 { margin: 0; }
+    .text-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    textarea {
+      width: 100%; border: 1px solid #cbd5e6; border-radius: 6px; padding: 12px;
+      color: #192944; background: white; resize: vertical; font: 14px/1.6 monospace;
+    }
+    textarea:read-only { background: #f8fafc; }
+    textarea:focus-visible { outline: 2px solid #638be3; outline-offset: -1px; }
+    .new-text { margin-top: 18px; border-top: 1px solid #e1e6ef; padding-top: 16px; }
+    .new-text h3 { margin: 0 0 10px; font-size: 14px; }
+    .new-text .text-actions { justify-content: flex-end; margin-top: 8px; }
+    .copy-status { color: #40516e; font-size: 13px; margin: 6px 0 0; }
+    .copy-status:empty { display: none; }
+    #texts-status { margin: 0 0 12px; }
+    @media (max-width: 480px) { main { margin: 16px auto; padding: 18px; } }
+  </style>
+</head>
+<body>
+<template id="shared-text-template">
+  <article class="shared-text-item">
+    <div class="text-heading"><h3></h3><div class="text-actions">
+      <button class="button secondary load-latest" type="button" hidden>读取最新版</button>
+      <button class="button secondary copy-text" type="button">复制文本</button>
+      <a class="button secondary download-text" title="下载当前已保存的文本">下载文本</a>
+      <button class="button save-text" type="button" disabled>保存修改</button>
+    </div></div>
+    <textarea rows="5" spellcheck="false"></textarea>
+    <p class="copy-status" role="status" aria-live="polite"></p>
+  </article>
+</template>
+<main><h1>开发工具箱 · 局域网共享</h1>

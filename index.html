@@ -421,6 +421,56 @@
       </div>
     </template>
 
+    <template id="lan-share-tool-template">
+      <div class="utility-tool lan-share-tool">
+        <div class="utility-bar lan-share-toolbar" role="group" aria-label="共享设置">
+          <label class="utility-inline-field">本机 IP
+            <select class="lan-share-ip" disabled><option value="">正在获取地址…</option></select>
+          </label>
+          <button class="lan-share-refresh" type="button" title="刷新本机 IP 地址">刷新</button>
+          <label class="utility-inline-field">端口
+            <input class="lan-share-port" type="number" min="1" max="65535" step="1" value="1234" inputmode="numeric">
+          </label>
+          <button class="utility-primary lan-share-start" type="button" disabled>开始共享</button>
+          <button class="lan-share-stop" type="button" hidden>停止共享</button>
+        </div>
+        <section class="utility-card device-card lan-share-address-card" aria-label="共享地址">
+          <div class="codec-card-bar"><strong>共享地址</strong><span class="lan-share-state" role="status">尚未共享</span></div>
+          <div class="device-card-body lan-share-address-body">
+            <div class="lan-share-address-info">
+              <div class="lan-share-link-row">
+                <input class="lan-share-link" aria-label="共享地址" type="text" readonly placeholder="开始共享后生成访问地址" spellcheck="false">
+                <button class="lan-share-copy" type="button" disabled>复制链接</button>
+              </div>
+              <p class="utility-hint">可直接开始共享，接收局域网内其他设备上传的文件和文本。停止共享或关闭本标签后，链接失效。</p>
+              <p class="utility-status lan-share-status" role="status" aria-live="polite"></p>
+            </div>
+            <button class="lan-share-qr" type="button" title="手机扫码访问，点击复制共享地址" aria-label="共享地址二维码，点击复制链接" hidden>
+              <canvas class="lan-share-qr-canvas" width="1" height="1" aria-hidden="true"></canvas>
+              <span>扫码访问</span>
+            </button>
+          </div>
+        </section>
+        <div class="utility-grid lan-share-content-grid">
+          <section class="utility-card device-card lan-share-content-card" aria-label="共享文件">
+            <div class="codec-card-bar"><strong>共享文件</strong><button class="lan-share-clear-files" type="button">清空</button></div>
+            <div class="device-card-body lan-share-files">
+              <button class="lan-share-add" type="button"><strong>拖入文件</strong><span>或点击选择（支持多个文件）</span></button>
+              <p class="utility-hint lan-share-receive-dir" hidden><strong>接收目录</strong><span></span></p>
+              <p class="utility-hint lan-share-empty">尚未添加文件</p>
+              <ul class="lan-share-file-list" aria-label="已选文件"></ul>
+            </div>
+          </section>
+          <section class="utility-card device-card lan-share-content-card" aria-label="共享文本">
+            <div class="codec-card-bar"><strong>共享文本</strong><div class="codec-actions"><button class="lan-share-add-text" type="button">添加文本</button><button class="lan-share-clear-text" type="button">清空</button></div></div>
+            <div class="device-card-body lan-share-text-section">
+              <div class="lan-share-text-list"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </template>
+
     <div id="image-menu" class="image-menu" hidden>
       <button type="button">复制图片</button>
     </div>
