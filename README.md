@@ -1,6 +1,6 @@
 # 开发工具箱 · Developer Toolbox
 
-用 Tauri 2 和 Rust 构建的桌面开发工具箱。可以打开多个工具标签，查看图片链接、整理 JSON、对比文本、测试正则和转换常见数据。
+用 Tauri 2 和 Rust 构建的桌面开发工具箱。可以打开多个工具标签，查看图片链接、整理 JSON、对比文本、测试正则、转换常见数据、处理二维码和校验文件。
 
 **[下载最新版 Windows x64 安装包](https://github.com/DriveSpark/developer-toolbox/releases/latest)** · **[从源码运行和打包](docs/build.md)**
 
@@ -12,7 +12,7 @@
 
 v0.4.6 是免安装版本，如需使用应用内更新，请先通过 GitHub Release 手动安装新版。当前应用内更新支持 Windows NSIS 安装版。
 
-![开发工具箱主页及七个工具入口](docs/screenshots/home.png)
+![开发工具箱主页](docs/screenshots/home.png)
 
 ## 工具用法
 
@@ -71,10 +71,22 @@ data.items.filter(item => item.enabled).map(item => item.name)
 
 </details>
 
+### 二维码工具
+
+左侧输入文本或链接，选择纠错等级并点击「生成二维码」，即可预览并复制二维码图片。右侧可以选择本地图片或粘贴剪贴板中的图片，识别二维码并复制识别结果。生成和识别均在本地完成。
+
+![二维码生成与图片识别](docs/screenshots/qr.png)
+
+### 文件校验
+
+选择文件或输入 UTF-8 文本，选择 MD5、SHA-1、SHA-256 或 SHA-512，点击「计算校验值」。默认使用 SHA-256，支持大文件分块计算、进度显示和取消操作。可将发布者提供的十六进制校验值粘贴到右侧，自动核对计算结果是否一致。
+
+![使用 SHA-256 核对文件校验值](docs/screenshots/checksum.png)
+
 ## 平台验证状态
 
 | 平台 | 状态 |
 | --- | --- |
-| Windows x64 | README 截图来自已验证的 v0.4.6 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。 |
+| Windows x64 | README 截图来自 v0.4.6 和 v0.6.0 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。v0.6.0 已验证二维码生成、图片识别、文件与文本校验。 |
 | macOS | 未构建、未运行测试。 [参考打包步骤](docs/build.md#macos未测试) |
 | Linux | 未构建、未运行测试。 [参考打包步骤](docs/build.md#linux未测试) |

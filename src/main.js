@@ -74,6 +74,26 @@ const tools = [
       if (panel.isConnected) return createRegexTool(panel);
     },
   },
+  {
+    name: '二维码工具',
+    glyph: '▦',
+    color: 'qr',
+    description: '生成文本和链接二维码，从图片中识别内容。',
+    async create(panel) {
+      const { createQrTool } = await import('./text-tools/qr-tool.js');
+      if (panel.isConnected) return createQrTool(panel);
+    },
+  },
+  {
+    name: '文件校验',
+    glyph: '#',
+    color: 'checksum',
+    description: '计算文件或文本的 MD5、SHA 校验值，核对预期哈希。',
+    async create(panel) {
+      const { createChecksumTool } = await import('./text-tools/checksum-tool.js');
+      if (panel.isConnected) return createChecksumTool(panel);
+    },
+  },
 ];
 
 const tabList = document.querySelector('#tool-tabs');

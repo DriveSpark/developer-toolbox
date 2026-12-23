@@ -122,6 +122,8 @@ button:focus-visible, input:focus-visible {
 .tool-icon-glyph { display: grid; place-items: center; border-radius: 4px; font: 700 13px/1 Consolas, monospace; }
 .tool-icon-compare { background: #d5f1e6; color: #1e6855; }
 .tool-icon-regex { background: #f5e4f7; color: #70357f; }
+.tool-icon-qr { background: #dceafc; color: #325caa; }
+.tool-icon-checksum { background: #ffefd9; color: #986519; }
 .tool-tab.is-active .tab-select { color: #15284a; font-weight: 650; }
 .tab-close { width: 23px; height: 24px; margin-right: 5px; border-radius: 4px; font-size: 17px; }
 .tab-close:hover, #add-tool:hover { background: #dbe4f4; }

@@ -1,0 +1,37 @@
+.device-card { display: flex; flex-direction: column; overflow: hidden; }
+.device-card-body { display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow: auto; min-height: 0; flex: 1; }
+.device-card textarea {
+  width: 100%; min-width: 0; padding: 9px; resize: vertical; min-height: 64px;
+  border: 1px solid #cbd5e6; border-radius: 5px; color: #192944; background: white;
+  font: 14px/1.5 "Cascadia Mono", Consolas, "Noto Sans Mono", monospace;
+}
+.device-card textarea[readonly] { background: #f8fafc; }
+.device-card textarea:focus-visible, .qr-preview:focus-visible { outline: 2px solid #6390e2; outline-offset: -1px; }
+.qr-tool { grid-template-rows: minmax(0, 1fr); overflow: auto; }
+.qr-preview {
+  display: flex; align-items: center; justify-content: center;
+  flex: 1; min-height: 120px; overflow: hidden; padding: 12px;
+  border: 1px dashed #cbd5e6; border-radius: 6px; background: #f6f9fd;
+}
+.qr-preview > p { margin: 0; text-align: center; }
+.qr-preview canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 32vh; object-fit: contain; }
+.qr-generated { image-rendering: pixelated; border: 1px solid #e2e8f0; }
+.qr-reader .qr-preview { cursor: text; }
+.checksum-tool { display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+.checksum-workspace { flex: 1; }
+.checksum-file-section { display: grid; gap: 7px; justify-items: start; padding: 9px; }
+.checksum-file-name { overflow-wrap: anywhere; margin: 0; font-weight: 600; }
+.checksum-file-size { margin: 0; }
+.checksum-text-section { flex: 1; grid-template-rows: auto minmax(120px, 1fr); }
+.checksum-text-section textarea { resize: none; }
+.checksum-progress { width: 100%; accent-color: #2a55c7; }
+.checksum-result-body textarea { resize: vertical; overflow-wrap: anywhere; }
+.checksum-verdict { border-radius: 6px; padding: 9px; background: #f1f5fd; }
+.checksum-verdict[data-kind="success"] { background: #e8f6ec; }
+.checksum-verdict[data-kind="error"] { background: #fcebee; }
+@media (max-width: 650px) {
+  .qr-tool { grid-template-rows: auto auto; }
+  .qr-preview canvas { max-height: 240px; }
+  .checksum-workspace { grid-template-rows: auto auto; }
+  .checksum-text-section textarea { min-height: 120px; }
+}
