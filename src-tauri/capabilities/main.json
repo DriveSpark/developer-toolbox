@@ -6,6 +6,8 @@
     "core:app:allow-version",
     "core:app:allow-bundle-type",
     "core:resources:allow-close",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
     "core:image:allow-size",
     "core:image:allow-rgba",
     "updater:allow-check",
@@ -14,6 +16,7 @@
     "clipboard-manager:allow-write-text",
     "clipboard-manager:allow-write-image",
     "clipboard-manager:allow-read-image",
+    "dialog:allow-open",
     {
       "identifier": "http:default",
       "allow": [

@@ -79,7 +79,7 @@ data.items.filter(item => item.enabled).map(item => item.name)
 
 ### 文件校验
 
-选择文件或输入 UTF-8 文本，选择 MD5、SHA-1、SHA-256 或 SHA-512，点击「计算校验值」。默认使用 SHA-256，支持大文件分块计算、进度显示和取消操作。可将发布者提供的十六进制校验值粘贴到右侧，自动核对计算结果是否一致。
+点击选择文件或将单个文件拖入左侧区域，可查看完整文件路径和大小。也可以切换到 UTF-8 文本模式。选择 MD5、SHA-1、SHA-256 或 SHA-512，点击「计算校验值」。默认使用 SHA-256，支持大文件分块计算、进度显示和取消操作。勾选右侧「大写」可即时转换计算值的显示和复制格式，预期校验值的比对忽略大小写。
 
 ![使用 SHA-256 核对文件校验值](docs/screenshots/checksum.png)
 
@@ -87,6 +87,6 @@ data.items.filter(item => item.enabled).map(item => item.name)
 
 | 平台 | 状态 |
 | --- | --- |
-| Windows x64 | README 截图来自 v0.4.6 和 v0.6.0 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。v0.6.0 已验证二维码生成、图片识别、文件与文本校验。 |
+| Windows x64 | README 截图来自 v0.4.6、v0.6.0 和 v0.6.2 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。v0.6.2 已验证原生文件选择、四种文件校验算法及大小写切换。 |
 | macOS | 未构建、未运行测试。 [参考打包步骤](docs/build.md#macos未测试) |
 | Linux | 未构建、未运行测试。 [参考打包步骤](docs/build.md#linux未测试) |

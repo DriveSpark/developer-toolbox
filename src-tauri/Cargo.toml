@@ -1,14 +1,19 @@
 [package]
 name = "developer-toolbox"
-version = "0.6.1"
+version = "0.6.2"
 edition = "2021"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+md-5 = "0.11"
 serde_json = "1"
+sha1 = "0.11"
+sha2 = "0.11"
 tauri = { version = "2", features = ["image-png"] }
 tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "=2.9.0"
+tauri-plugin-fs = "=2.8.0"
 tauri-plugin-http = "2"
 tauri-plugin-updater = "=2.14.1"

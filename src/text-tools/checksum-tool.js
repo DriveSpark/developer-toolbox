@@ -1,4 +1,8 @@
+import { Channel, invoke, isTauri, Resource } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { open } from '@tauri-apps/plugin-dialog';
 import './utility.css';
 import './device-tools.css';
 
@@ -11,6 +15,14 @@ function byteSize(bytes) {
   return `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
 }
 
+function errorMessage(error) {
+  return (error instanceof Error ? error.message : String(error)).slice(0, 300);
+}
+
+function closeResource(resource) {
+  if (resource) void resource.close().catch(() => {});
+}
+
 export function createChecksumTool(panel) {
   panel.append(document.querySelector('#checksum-tool-template').content.cloneNode(true));
   const root = panel.querySelector('.checksum-tool');
@@ -20,8 +32,8 @@ export function createChecksumTool(panel) {
   const calculate = select('.checksum-calculate');
   const cancel = select('.checksum-cancel');
   const fileSection = select('.checksum-file-section');
-  const fileInput = select('.checksum-file');
   const chooseFile = select('.checksum-select-file');
+  const filePath = select('.checksum-path');
   const fileName = select('.checksum-file-name');
   const fileSize = select('.checksum-file-size');
   const textSection = select('.checksum-text-section');
@@ -29,12 +41,18 @@ export function createChecksumTool(panel) {
   const progress = select('.checksum-progress');
   const status = select('.checksum-status');
   const result = select('.checksum-result');
+  const uppercase = select('.checksum-uppercase');
   const expected = select('.checksum-expected');
   const verdict = select('.checksum-verdict');
   const copy = select('.checksum-copy');
+  const unlisteners = [];
   let file;
-  let worker;
+  let task;
+  let digest = '';
   let generation = 0;
+  let selectionGeneration = 0;
+  let selecting = false;
+  let disposed = false;
 
   function setStatus(message = '', kind = '') {
     status.textContent = message;
@@ -42,9 +60,14 @@ export function createChecksumTool(panel) {
   }
 
   function updateButtons() {
-    calculate.disabled = Boolean(worker) || (mode.value === 'file' && !file);
-    cancel.hidden = !worker;
-    copy.disabled = !result.value;
+    calculate.disabled = Boolean(task) || (mode.value === 'file' && (!file || selecting));
+    cancel.hidden = !task;
+    copy.disabled = !digest;
+    chooseFile.disabled = selecting;
+  }
+
+  function renderDigest() {
+    result.value = uppercase.checked ? digest.toUpperCase() : digest;
   }
 
   function compareExpected() {
@@ -57,9 +80,9 @@ export function createChecksumTool(panel) {
     } else if (reference.length !== length || !/^[0-9a-f]+$/.test(reference)) {
       verdict.textContent = `请输入 ${length} 位十六进制校验值。`;
       verdict.dataset.kind = 'error';
-    } else if (!result.value) {
+    } else if (!digest) {
       verdict.textContent = '等待计算完成后核对。';
-    } else if (result.value === reference) {
+    } else if (digest === reference) {
       verdict.textContent = '校验通过，两个校验值一致。';
       verdict.dataset.kind = 'success';
     } else {
@@ -68,9 +91,11 @@ export function createChecksumTool(panel) {
     }
   }
 
-  function stopWorker() {
-    worker?.terminate();
-    worker = undefined;
+  function stopTask() {
+    const previous = task;
+    task = undefined;
+    previous?.worker?.terminate();
+    closeResource(previous?.resource);
     root.removeAttribute('aria-busy');
     progress.hidden = true;
     updateButtons();
@@ -78,84 +103,209 @@ export function createChecksumTool(panel) {
 
   function resetResult() {
     generation += 1;
-    stopWorker();
-    result.value = '';
+    digest = '';
+    renderDigest();
+    stopTask();
     setStatus();
     compareExpected();
-    updateButtons();
   }
 
   function updateFile() {
-    fileName.textContent = file?.name || '尚未选择文件';
+    filePath.value = file?.path || '';
+    filePath.title = filePath.value;
+    fileName.hidden = !file;
+    fileName.textContent = file?.name || '';
     fileSize.textContent = file ? `${byteSize(file.size)} · ${file.size.toLocaleString('zh-CN')} 字节` : '';
   }
 
-  function run() {
-    if (worker || mode.value === 'file' && !file) return;
+  function isCurrentSelection(ticket) {
+    return !disposed && selectionGeneration === ticket;
+  }
+
+  function cancelSelection() {
+    selectionGeneration += 1;
+    selecting = false;
+    updateButtons();
+  }
+
+  async function selectFile(path) {
+    const ticket = ++selectionGeneration;
+    selecting = true;
+    file = undefined;
+    updateFile();
     resetResult();
+    setStatus('正在读取文件信息…');
     try {
-      const blob = mode.value === 'file' ? file : new Blob([text.value]);
-      const current = new Worker(new URL('./checksum.worker.js', import.meta.url), { type: 'module' });
-      worker = current;
-      root.setAttribute('aria-busy', 'true');
-      progress.hidden = false;
-      progress.max = Math.max(1, blob.size);
-      progress.value = 0;
-      setStatus('正在计算校验值…');
-      updateButtons();
-      current.onmessage = ({ data }) => {
-        if (worker !== current) return;
-        if (data.type === 'progress') {
-          progress.value = data.loaded;
-          const percentage = data.total ? Math.floor(data.loaded / data.total * 100) : 100;
-          setStatus(`正在计算… ${percentage}% · ${byteSize(data.loaded)} / ${byteSize(data.total)}`);
-        } else if (data.type === 'result') {
-          result.value = data.value;
-          stopWorker();
-          compareExpected();
-          setStatus('校验值计算完成。', 'success');
-        } else if (data.type === 'error') {
-          stopWorker();
-          setStatus(`计算失败，请重试。${data.message ? ` ${data.message}` : ''}`, 'error');
-        }
-      };
-      const fail = () => {
-        if (worker !== current) return;
-        stopWorker();
-        setStatus('后台计算失败，请重试。', 'error');
-      };
-      current.onerror = fail;
-      current.onmessageerror = fail;
-      current.postMessage({ algorithm: algorithm.value, blob });
-    } catch {
-      stopWorker();
-      setStatus('无法启动校验计算。', 'error');
+      const info = await invoke('checksum_file_info', { path });
+      if (!isCurrentSelection(ticket)) return;
+      file = { path, name: info.name, size: info.size };
+      updateFile();
+      setStatus();
+    } catch (error) {
+      if (isCurrentSelection(ticket)) setStatus(`无法选择文件。${errorMessage(error)}`, 'error');
+    } finally {
+      if (isCurrentSelection(ticket)) {
+        selecting = false;
+        updateButtons();
+      }
     }
   }
 
+  async function pickFile() {
+    if (selecting) return;
+    const ticket = ++selectionGeneration;
+    selecting = true;
+    updateButtons();
+    try {
+      const path = await open({ multiple: false, directory: false, title: '选择要校验的文件' });
+      if (isCurrentSelection(ticket) && typeof path === 'string') await selectFile(path);
+    } catch (error) {
+      if (isCurrentSelection(ticket)) setStatus(`无法打开文件选择窗口。${errorMessage(error)}`, 'error');
+    } finally {
+      if (isCurrentSelection(ticket)) {
+        selecting = false;
+        updateButtons();
+      }
+    }
+  }
+
+  function showProgress(current, { loaded, total }) {
+    if (task !== current) return;
+    progress.max = Math.max(1, total);
+    progress.value = loaded;
+    if (current.file && file === current.file && file.size !== total) {
+      file.size = total;
+      updateFile();
+    }
+    const percentage = total ? Math.floor(loaded / total * 100) : 100;
+    setStatus(`正在计算… ${percentage}% · ${byteSize(loaded)} / ${byteSize(total)}`);
+  }
+
+  function finish(current, value, error) {
+    if (task !== current) return;
+    if (error !== undefined) {
+      stopTask();
+      setStatus(`计算失败，请重试。${errorMessage(error)}`, 'error');
+      return;
+    }
+    digest = value.toLowerCase();
+    renderDigest();
+    stopTask();
+    compareExpected();
+    setStatus('校验值计算完成。', 'success');
+  }
+
+  async function runFile(current) {
+    try {
+      const resource = new Resource(await invoke('checksum_create_job', { path: current.file.path }));
+      if (task !== current) {
+        closeResource(resource);
+        return;
+      }
+      current.resource = resource;
+      const onProgress = new Channel((data) => showProgress(current, data));
+      const value = await invoke('checksum_run_job', { rid: resource.rid, algorithm: current.algorithm, onProgress });
+      finish(current, value);
+    } catch (error) {
+      finish(current, '', error);
+    }
+  }
+
+  function runText(current, blob) {
+    try {
+      const worker = new Worker(new URL('./checksum.worker.js', import.meta.url), { type: 'module' });
+      current.worker = worker;
+      worker.onmessage = ({ data }) => {
+        if (data.type === 'progress') showProgress(current, data);
+        else if (data.type === 'result') finish(current, data.value);
+        else if (data.type === 'error') finish(current, '', data.message || '后台计算失败。');
+      };
+      const fail = () => finish(current, '', '后台计算失败。');
+      worker.onerror = fail;
+      worker.onmessageerror = fail;
+      worker.postMessage({ algorithm: current.algorithm, blob });
+    } catch (error) {
+      finish(current, '', error);
+    }
+  }
+
+  function run() {
+    if (task || (mode.value === 'file' && (!file || selecting))) return;
+    resetResult();
+    const current = { algorithm: algorithm.value, file: mode.value === 'file' ? file : undefined };
+    task = current;
+    root.setAttribute('aria-busy', 'true');
+    const blob = current.file ? undefined : new Blob([text.value]);
+    progress.hidden = false;
+    progress.max = Math.max(1, current.file?.size ?? blob.size);
+    progress.value = 0;
+    setStatus('正在计算校验值…');
+    updateButtons();
+    if (current.file) void runFile(current);
+    else runText(current, blob);
+  }
+
+  function isDropTarget(position) {
+    if (disposed || panel.hidden || mode.value !== 'file') return false;
+    const bounds = select('.checksum-input-body').getBoundingClientRect();
+    const x = position.x / window.devicePixelRatio;
+    const y = position.y / window.devicePixelRatio;
+    return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+  }
+
+  function clearDragHighlight() {
+    chooseFile.classList.remove('is-drag-over');
+  }
+
+  function registerListener(promise) {
+    promise.then((unlisten) => {
+      if (disposed) return unlisten();
+      else unlisteners.push(unlisten);
+    }).catch(() => {
+      if (!disposed) setStatus('无法启用文件拖放，仍可点击选择文件。', 'error');
+    });
+  }
+
+  if (isTauri()) {
+    registerListener(getCurrentWebview().onDragDropEvent(({ payload }) => {
+      if (payload.type === 'enter' || payload.type === 'over') {
+        chooseFile.classList.toggle('is-drag-over', isDropTarget(payload.position));
+      } else clearDragHighlight();
+    }));
+    registerListener(listen('checksum-file-drop', ({ payload }) => {
+      clearDragHighlight();
+      if (!isDropTarget(payload.position)) return;
+      if (payload.paths.length !== 1) {
+        setStatus('一次只能拖入一个文件。', 'error');
+        return;
+      }
+      if (!payload.allowed) {
+        setStatus('请拖入可访问的普通文件，暂不支持文件夹。', 'error');
+        return;
+      }
+      void selectFile(payload.paths[0]);
+    }));
+  }
+
   mode.addEventListener('change', () => {
+    cancelSelection();
+    clearDragHighlight();
     fileSection.hidden = mode.value !== 'file';
     textSection.hidden = mode.value !== 'text';
     resetResult();
   });
   algorithm.addEventListener('change', resetResult);
-  chooseFile.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', () => {
-    const selected = fileInput.files[0];
-    fileInput.value = '';
-    if (!selected) return;
-    file = selected;
-    updateFile();
-    resetResult();
-  });
+  chooseFile.addEventListener('click', pickFile);
   text.addEventListener('input', resetResult);
   expected.addEventListener('input', compareExpected);
+  uppercase.addEventListener('change', renderDigest);
   calculate.addEventListener('click', run);
   cancel.addEventListener('click', () => {
     resetResult();
     setStatus('已取消计算。');
   });
   select('.checksum-clear').addEventListener('click', () => {
+    cancelSelection();
     file = undefined;
     text.value = '';
     expected.value = '';
@@ -174,9 +324,13 @@ export function createChecksumTool(panel) {
 
   return {
     focus: () => (mode.value === 'file' ? chooseFile : text).focus(),
+    hide: clearDragHighlight,
     dispose() {
+      disposed = true;
       generation += 1;
-      stopWorker();
+      cancelSelection();
+      stopTask();
+      for (const unlisten of unlisteners) void Promise.resolve(unlisten()).catch(() => {});
     },
   };
 }

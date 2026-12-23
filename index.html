@@ -383,9 +383,14 @@
             <div class="codec-card-bar"><strong>校验输入</strong><button class="checksum-clear" type="button">清空</button></div>
             <div class="device-card-body checksum-input-body">
               <div class="checksum-file-section">
-                <input class="checksum-file" type="file" hidden>
-                <button class="checksum-select-file" type="button">选择文件</button>
-                <p class="checksum-file-name">尚未选择文件</p>
+                <button class="checksum-select-file checksum-dropzone" type="button">
+                  <strong>拖入文件</strong>
+                  <span>或点击选择文件</span>
+                </button>
+                <label class="utility-field checksum-path-field">文件路径
+                  <textarea class="checksum-path" rows="2" readonly placeholder="尚未选择文件" spellcheck="false"></textarea>
+                </label>
+                <p class="checksum-file-name" hidden></p>
                 <p class="utility-hint checksum-file-size"></p>
               </div>
               <label class="utility-field checksum-text-section" hidden>UTF-8 文本
@@ -396,7 +401,12 @@
             </div>
           </section>
           <section class="utility-card device-card" aria-label="校验结果">
-            <div class="codec-card-bar"><strong>校验结果</strong><button class="checksum-copy" type="button" disabled>复制校验值</button></div>
+            <div class="codec-card-bar"><strong>校验结果</strong>
+              <div class="checksum-result-actions">
+                <label class="utility-inline-field checksum-case"><input class="checksum-uppercase" type="checkbox">大写</label>
+                <button class="checksum-copy" type="button" disabled>复制校验值</button>
+              </div>
+            </div>
             <div class="device-card-body checksum-result-body">
               <label class="utility-field">计算值
                 <textarea class="checksum-result" rows="3" readonly placeholder="计算完成后显示校验值"></textarea>
