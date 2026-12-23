@@ -4,6 +4,10 @@
   "windows": ["main"],
   "permissions": [
     "core:app:allow-version",
+    "core:app:allow-bundle-type",
+    "core:resources:allow-close",
+    "updater:allow-check",
+    "updater:allow-download-and-install",
     "clipboard-manager:allow-read-text",
     "clipboard-manager:allow-write-text",
     "clipboard-manager:allow-write-image",

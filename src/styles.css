@@ -90,11 +90,20 @@ button:focus-visible, input:focus-visible {
   white-space: nowrap;
 }
 #tool-about:hover { background: #dbe4f4; }
-#about-dialog { min-width: 255px; padding: 18px; border: 1px solid #cbd5e6; border-radius: 9px; color: #172236; }
+#about-dialog { width: min(420px, calc(100vw - 32px)); padding: 18px; border: 1px solid #cbd5e6; border-radius: 9px; color: #172236; }
 #about-dialog::backdrop { background: #1a2a4b66; }
 #about-dialog h2 { margin: 0; font-size: 17px; }
-#about-dialog form { display: flex; justify-content: flex-end; }
+#about-dialog form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 #about-dialog button { padding: 4px 12px; border: 1px solid #cbd5e6; border-radius: 5px; background: #f7f9fc; color: #22334e; }
+#about-dialog button:disabled { opacity: .55; cursor: default; }
+#about-dialog #update-install { background: #2a55c7; border-color: #244db9; color: white; }
+.about-update { margin-bottom: 12px; }
+#update-status { min-height: 1.2em; color: #40516e; white-space: pre-wrap; overflow-wrap: anywhere; }
+#update-status[data-kind="success"] { color: #17643f; }
+#update-status[data-kind="error"] { color: #a11b26; }
+#update-notes { max-height: 180px; overflow: auto; padding: 9px; border: 1px solid #dfe5f1; border-radius: 5px; background: #f7f9fc; font: inherit; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+#update-progress { display: block; width: 100%; accent-color: #2a55c7; }
+#update-install-hint { color: #40516e; font-size: 13px; }
 
 .tool-content, .tool-panel { min-width: 0; min-height: 0; }
 .tool-content { grid-row: 2; grid-column: 1; }

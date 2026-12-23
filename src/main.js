@@ -1,5 +1,6 @@
 import { getVersion } from '@tauri-apps/api/app';
 import { isTauri } from '@tauri-apps/api/core';
+import { bindUpdateControls } from './update-controls.js';
 import { version as buildVersion } from '../src-tauri/tauri.conf.json';
 import imageViewerIcon from './assets/image-viewer.png?no-inline';
 import jsonEditorIcon from './assets/json-editor.png?no-inline';
@@ -84,6 +85,7 @@ const addButton = document.querySelector('#add-tool');
 const menu = document.querySelector('#tool-menu');
 const about = document.querySelector('#about-dialog');
 const aboutVersion = document.querySelector('#about-version');
+const updateControls = bindUpdateControls(about);
 const tabs = [];
 let active;
 let nextId = 0;
@@ -248,6 +250,7 @@ addButton.addEventListener('click', () => setMenu(menu.hidden));
 document.querySelector('#tool-about').addEventListener('click', async () => {
   setMenu(false);
   aboutVersion.textContent = buildVersion;
+  updateControls.reset();
   about.showModal();
   if (isTauri()) {
     try {

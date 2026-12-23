@@ -31,7 +31,18 @@
     <dialog id="about-dialog" aria-labelledby="about-title">
       <h2 id="about-title">关于开发工具箱</h2>
       <p>版本 <strong id="about-version"></strong></p>
-      <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+      <section class="about-update" aria-label="软件更新">
+        <p id="update-status" role="status" aria-live="polite"></p>
+        <pre id="update-notes" aria-label="更新内容" hidden></pre>
+        <progress id="update-progress" aria-label="更新下载进度" hidden></progress>
+        <p id="update-install-hint" hidden>安装更新会关闭应用，请先保存各工具中的内容。</p>
+      </section>
+      <form method="dialog">
+        <button id="update-check" type="button">检查更新</button>
+        <button id="update-copy-release" type="button" hidden>复制发布页链接</button>
+        <button id="update-install" type="button" hidden>下载并安装</button>
+        <button id="about-close" type="submit" autofocus>关闭</button>
+      </form>
     </dialog>
 
     <template id="image-tool-template">

@@ -2,13 +2,15 @@
 
 用 Tauri 2 和 Rust 构建的桌面开发工具箱。可以打开多个工具标签，查看图片链接、整理 JSON、对比文本、测试正则和转换常见数据。
 
-**[下载 Windows x64 免安装版 v0.4.6](https://github.com/DriveSpark/developer-toolbox/releases/tag/v0.4.6)** · **[从源码运行和打包](docs/build.md)**
+**[下载最新版 Windows x64 安装包](https://github.com/DriveSpark/developer-toolbox/releases/latest)** · **[从源码运行和打包](docs/build.md)**
 
 ## 快速开始
 
-1. 在 Release 的 **Assets** 中下载 `developer-toolbox.exe`，双击启动。Windows 需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section) 来显示应用界面。
+1. 在 Release 的 **Assets** 中下载 `developer-toolbox_<版本>_x64-setup.exe`，双击安装后启动开发工具箱。Windows 需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section) 来显示应用界面。
 2. 从主页选择工具。点左上角的「开发工具箱」可以随时回到主页，已有工具标签会保留。也可以用标签栏的「+」直接添加工具。
-3. 点右上角的「关于」查看当前程序版本。
+3. 点右上角的「关于」查看当前程序版本，点击「检查更新」从 GitHub 获取新版本。发现更新后，保存工具中的内容，再点击「下载并安装」。
+
+v0.4.6 是免安装版本，如需使用应用内更新，请先通过 GitHub Release 手动安装新版。当前应用内更新支持 Windows NSIS 安装版。
 
 ![开发工具箱主页及七个工具入口](docs/screenshots/home.png)
 
@@ -73,6 +75,6 @@ data.items.filter(item => item.enabled).map(item => item.name)
 
 | 平台 | 状态 |
 | --- | --- |
-| Windows x64 | 已运行并验证免安装版。README 截图来自 v0.4.6 桌面程序。 |
+| Windows x64 | README 截图来自已验证的 v0.4.6 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。 |
 | macOS | 未构建、未运行测试。 [参考打包步骤](docs/build.md#macos未测试) |
 | Linux | 未构建、未运行测试。 [参考打包步骤](docs/build.md#linux未测试) |
