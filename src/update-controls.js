@@ -15,8 +15,9 @@ function formatError(error) {
   return (error instanceof Error ? error.message : String(error)).slice(0, 240);
 }
 
-export function bindUpdateControls(dialog) {
+export function bindUpdateControls(dialog, aboutButton) {
   const element = (selector) => dialog.querySelector(selector);
+  const badge = aboutButton.querySelector('#update-badge');
   const status = element('#update-status');
   const notes = element('#update-notes');
   const progress = element('#update-progress');
@@ -27,6 +28,7 @@ export function bindUpdateControls(dialog) {
   const closeButton = element('#about-close');
   let update;
   let generation = 0;
+  let checkStarted = false;
   let checking = false;
   let installing = false;
 
@@ -35,20 +37,26 @@ export function bindUpdateControls(dialog) {
     status.dataset.kind = kind;
   }
 
-  function reset() {
+  function showBadge(version) {
+    badge.hidden = !version;
+    const label = version ? `关于开发工具箱，发现新版本 v${version}` : '关于开发工具箱';
+    aboutButton.title = label;
+    aboutButton.setAttribute('aria-label', label);
+  }
+
+  function clearUpdate() {
     generation += 1;
-    checking = false;
     closeUpdate(update);
     update = undefined;
+    showBadge();
     notes.textContent = '';
     notes.hidden = true;
     progress.hidden = true;
     progress.removeAttribute('value');
     hint.hidden = true;
     copyButton.hidden = true;
+    checkButton.hidden = false;
     installButton.hidden = true;
-    checkButton.disabled = false;
-    closeButton.disabled = false;
     setStatus();
   }
 
@@ -57,44 +65,41 @@ export function bindUpdateControls(dialog) {
     copyButton.hidden = false;
   }
 
-  async function checkUpdate() {
-    if (checking || installing) return;
-    reset();
-    const request = generation;
+  async function checkUpdate(automatic = false) {
+    if (checking || installing || (automatic && checkStarted)) return;
+    checkStarted = true;
+    clearUpdate();
     checking = true;
     checkButton.disabled = true;
     setStatus('正在检查更新…');
     try {
       if (!isTauri() || await getBundleType() !== BundleType.Nsis) {
-        if (request === generation) manualDownload('自动更新目前支持 Windows 安装版，可从 GitHub 发布页获取安装包。');
+        if (automatic) setStatus();
+        else manualDownload('自动更新目前支持 Windows 安装版，可从 GitHub 发布页获取安装包。');
         return;
       }
-      if (request !== generation) return;
       const result = await check({ timeout: checkTimeout });
-      if (request !== generation) {
-        closeUpdate(result);
-        return;
-      }
       if (!result) {
         setStatus('当前已是最新版本。', 'success');
         return;
       }
       update = result;
+      showBadge(update.version);
       setStatus(`发现新版本 v${update.version}`);
       notes.textContent = update.body || '';
       notes.hidden = !notes.textContent;
+      checkButton.hidden = true;
       installButton.hidden = false;
       hint.hidden = false;
     } catch (error) {
-      if (request === generation) {
+      if (automatic) setStatus();
+      else {
         setStatus(`检查更新失败，请重试。\n${formatError(error)}`, 'error');
         copyButton.hidden = false;
       }
     } finally {
-      if (request === generation) {
-        checking = false;
-        checkButton.disabled = false;
-      }
+      checking = false;
+      checkButton.disabled = false;
     }
   }
 
@@ -128,6 +133,7 @@ export function bindUpdateControls(dialog) {
           setStatus('下载完成，正在验证并启动安装程序…');
         }
       }, { timeout: downloadTimeout });
+      showBadge();
       setStatus('安装程序已启动。', 'success');
     } catch (error) {
       setStatus(`更新失败，请重新检查更新后再试。\n${formatError(error)}`, 'error');
@@ -137,6 +143,7 @@ export function bindUpdateControls(dialog) {
       installing = false;
       installButton.disabled = false;
       installButton.hidden = true;
+      checkButton.hidden = false;
       checkButton.disabled = false;
       closeButton.disabled = false;
       progress.hidden = true;
@@ -144,7 +151,7 @@ export function bindUpdateControls(dialog) {
     }
   }
 
-  checkButton.addEventListener('click', checkUpdate);
+  checkButton.addEventListener('click', () => checkUpdate());
   installButton.addEventListener('click', installUpdate);
   copyButton.addEventListener('click', async () => {
     const request = generation;
@@ -156,6 +163,5 @@ export function bindUpdateControls(dialog) {
     }
   });
   dialog.addEventListener('cancel', (event) => { if (installing) event.preventDefault(); });
-  dialog.addEventListener('close', () => { if (!dialog.open && !installing) reset(); });
-  return { reset };
+  return { checkAtStartup: () => checkUpdate(true) };
 }

@@ -105,7 +105,8 @@ const addButton = document.querySelector('#add-tool');
 const menu = document.querySelector('#tool-menu');
 const about = document.querySelector('#about-dialog');
 const aboutVersion = document.querySelector('#about-version');
-const updateControls = bindUpdateControls(about);
+const aboutButton = document.querySelector('#tool-about');
+const updateControls = bindUpdateControls(about, aboutButton);
 const tabs = [];
 let active;
 let nextId = 0;
@@ -267,10 +268,9 @@ homeButton.addEventListener('click', () => {
   select();
 });
 addButton.addEventListener('click', () => setMenu(menu.hidden));
-document.querySelector('#tool-about').addEventListener('click', async () => {
+aboutButton.addEventListener('click', async () => {
   setMenu(false);
   aboutVersion.textContent = buildVersion;
-  updateControls.reset();
   about.showModal();
   if (isTauri()) {
     try {
@@ -299,3 +299,4 @@ document.addEventListener('keydown', (event) => {
 });
 
 select();
+window.setTimeout(updateControls.checkAtStartup, 800);

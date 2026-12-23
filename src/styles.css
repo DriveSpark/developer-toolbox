@@ -79,6 +79,9 @@ button:focus-visible, input:focus-visible {
 #tool-home[aria-pressed="true"] { border-color: #c5d4ee; background: #f7f9fc; }
 
 #tool-about {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   flex: none;
   margin: 0 0 5px auto;
   min-height: 30px;
@@ -90,6 +93,15 @@ button:focus-visible, input:focus-visible {
   white-space: nowrap;
 }
 #tool-about:hover { background: #dbe4f4; }
+#update-badge {
+  padding: 2px 7px;
+  border: 1px solid #b6d0f8;
+  border-radius: 5px;
+  background: #dceafa;
+  color: #2356ac;
+  font-size: 12px;
+  font-weight: 650;
+}
 #about-dialog { width: min(420px, calc(100vw - 32px)); padding: 18px; border: 1px solid #cbd5e6; border-radius: 9px; color: #172236; }
 #about-dialog::backdrop { background: #1a2a4b66; }
 #about-dialog h2 { margin: 0; font-size: 17px; }

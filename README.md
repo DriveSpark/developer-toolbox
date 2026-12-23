@@ -8,7 +8,7 @@
 
 1. 在 Release 的 **Assets** 中下载 `developer-toolbox_<版本>_x64-setup.exe`，双击安装后启动开发工具箱。Windows 需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/#download-section) 来显示应用界面。
 2. 从主页选择工具。点左上角的「开发工具箱」可以随时回到主页，已有工具标签会保留。也可以用标签栏的「+」直接添加工具。
-3. 点右上角的「关于」查看当前程序版本，点击「检查更新」从 GitHub 获取新版本。发现更新后，保存工具中的内容，再点击「下载并安装」。
+3. Windows 安装版启动时会在后台检查更新。如果发现新版，右上角「关于」旁会显示「有新版本」。点击查看更新说明，也可以在「关于」中手动检查更新。安装前请保存各工具中的内容，再点击「下载并安装」。
 
 v0.4.6 是免安装版本，如需使用应用内更新，请先通过 GitHub Release 手动安装新版。当前应用内更新支持 Windows NSIS 安装版。
 
