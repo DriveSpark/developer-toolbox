@@ -100,7 +100,8 @@
 .json-editor .cm-content { padding-block: 7px; }
 .json-editor .cm-gutters { color: #526581; background: #f5f7fc; border-color: #e1e7f2; }
 .json-editor .cm-line { padding-inline: 8px; }
-.json-editor .cm-activeLine, .json-editor .cm-activeLineGutter { background: #eef4ff; }
+.json-editor .cm-activeLine { background: #bbd3ff40; }
+.json-editor .cm-activeLineGutter { background: #eef4ff; }
 .json-editor .cm-focused { outline: 0; }
 .json-source:focus-within, .json-result:focus-within { border-color: #6390e2; }
 .json-token-key { color: #214f9c; }
