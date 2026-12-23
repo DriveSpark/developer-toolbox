@@ -7,6 +7,10 @@ import jsonEditorIcon from './assets/json-editor.png?no-inline';
 import urlCodecIcon from './assets/url-codec.png?no-inline';
 import base64Icon from './assets/base64.png?no-inline';
 import timestampIcon from './assets/timestamp.png?no-inline';
+import textCompareIcon from './assets/text-compare.png?no-inline';
+import regexIcon from './assets/regex.png?no-inline';
+import qrIcon from './assets/qr-code.png?no-inline';
+import fileChecksumIcon from './assets/file-checksum.png?no-inline';
 
 const tools = [
   {
@@ -56,8 +60,7 @@ const tools = [
   },
   {
     name: '文本对比',
-    glyph: '±',
-    color: 'compare',
+    icon: textCompareIcon,
     description: '用颜色标出文本和 JSON 的差异，支持忽略对象字段顺序。',
     async create(panel) {
       const { createCompareTool } = await import('./text-tools/compare-tool.js');
@@ -66,8 +69,7 @@ const tools = [
   },
   {
     name: '正则测试',
-    glyph: '.*',
-    color: 'regex',
+    icon: regexIcon,
     description: '实时高亮 JavaScript 正则匹配，查看捕获组和替换预览。',
     async create(panel) {
       const { createRegexTool } = await import('./text-tools/regex-tool.js');
@@ -76,8 +78,7 @@ const tools = [
   },
   {
     name: '二维码工具',
-    glyph: '▦',
-    color: 'qr',
+    icon: qrIcon,
     description: '生成文本和链接二维码，从图片中识别内容。',
     async create(panel) {
       const { createQrTool } = await import('./text-tools/qr-tool.js');
@@ -86,8 +87,7 @@ const tools = [
   },
   {
     name: '文件校验',
-    glyph: '#',
-    color: 'checksum',
+    icon: fileChecksumIcon,
     description: '计算文件或文本的 MD5、SHA 校验值，核对预期哈希。',
     async create(panel) {
       const { createChecksumTool } = await import('./text-tools/checksum-tool.js');
@@ -112,13 +112,6 @@ let active;
 let nextId = 0;
 
 function createToolIcon(tool) {
-  if (tool.glyph) {
-    const icon = document.createElement('span');
-    icon.className = `tool-icon tool-icon-glyph tool-icon-${tool.color}`;
-    icon.textContent = tool.glyph;
-    icon.setAttribute('aria-hidden', 'true');
-    return icon;
-  }
   const icon = document.createElement('img');
   icon.className = 'tool-icon';
   icon.src = tool.icon;

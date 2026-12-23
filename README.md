@@ -87,6 +87,6 @@ data.items.filter(item => item.enabled).map(item => item.name)
 
 | 平台 | 状态 |
 | --- | --- |
-| Windows x64 | README 截图来自 v0.4.6、v0.6.0 和 v0.6.2 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。v0.6.2 已验证原生文件选择、四种文件校验算法及大小写切换。 |
+| Windows x64 | README 截图来自 v0.4.6 和 v0.6.3 桌面程序。v0.5.0 起提供 NSIS 安装包和应用内更新。v0.6.2 已验证原生文件选择、四种文件校验算法及大小写切换。v0.6.3 统一九个工具的图标样式。 |
 | macOS | 未构建、未运行测试。 [参考打包步骤](docs/build.md#macos未测试) |
 | Linux | 未构建、未运行测试。 [参考打包步骤](docs/build.md#linux未测试) |

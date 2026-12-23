@@ -131,11 +131,6 @@ button:focus-visible, input:focus-visible {
 }
 .tab-select { display: flex; align-items: center; gap: 6px; flex: 1; min-height: 34px; padding: 0 8px 0 11px; text-align: left; white-space: nowrap; }
 .tool-icon { width: 18px; height: 18px; flex: none; }
-.tool-icon-glyph { display: grid; place-items: center; border-radius: 4px; font: 700 13px/1 Consolas, monospace; }
-.tool-icon-compare { background: #d5f1e6; color: #1e6855; }
-.tool-icon-regex { background: #f5e4f7; color: #70357f; }
-.tool-icon-qr { background: #dceafc; color: #325caa; }
-.tool-icon-checksum { background: #ffefd9; color: #986519; }
 .tool-tab.is-active .tab-select { color: #15284a; font-weight: 650; }
 .tab-close { width: 23px; height: 24px; margin-right: 5px; border-radius: 4px; font-size: 17px; }
 .tab-close:hover, #add-tool:hover { background: #dbe4f4; }
@@ -184,7 +179,6 @@ button:focus-visible, input:focus-visible {
   text-align: left;
 }
 .tool-launcher-card .tool-icon { width: 42px; height: 42px; }
-.tool-launcher-card .tool-icon-glyph { border-radius: 9px; font-size: 23px; }
 .tool-launcher-copy { display: grid; gap: 6px; }
 .tool-launcher-card:hover { border-color: #7395dc; background: #edf3ff; }
 .tool-launcher-card strong { font-size: 16px; }
